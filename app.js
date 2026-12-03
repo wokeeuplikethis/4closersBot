@@ -40,7 +40,7 @@
     msk: [
       { id: 'msk-light',  group: 'service', emoji: '💡', name: 'Аренда LIGHT ROOM',          desc: 'Почасовая аренда комнаты',       price: 850,  unit: '/ ч', opt: { type: 'hours', max: 12 } },
       { id: 'msk-pro',    group: 'service', emoji: '🎛️', name: 'Аренда PRO ROOM',            desc: 'Почасовая аренда комнаты',       price: 1200, unit: '/ ч', opt: { type: 'hours', max: 12 } },
-      { id: 'msk-rec',    group: 'service', emoji: '🎙️', name: 'Запись со звукорежиссером',  desc: 'Запись с работой звукорежиссёра', price: 2500, unit: '/ ч', opt: { type: 'hours', max: 12 } },
+      { id: 'msk-rec',    group: 'service', emoji: '🎙️', name: 'Запись со звукорежиссером',  desc: 'Запись с работой звукорежиссера', price: 2500, unit: '/ ч', opt: { type: 'hours', max: 12 } },
       { id: 'msk-mix',    group: 'service', emoji: '🎚️', name: 'Сведение',                   desc: 'Сведение вашего трека',          price: 8000, from: true, opt: { type: 'tracks', max: 20 }, photos: ['mix'] },
       { id: 'msk-beat',   group: 'service', emoji: '🎹', name: 'Бит на заказ',               desc: 'Бит под ваш проект',             price: 8000, from: true, opt: { type: 'tracks', max: 20 }, photos: ['beat'] },
       { id: 'msk-master', group: 'service', emoji: '💿', name: 'Мастеринг',                  desc: 'Финальная обработка трека',      price: 2000, from: true, opt: { type: 'tracks', max: 20 }, photos: ['master'] },
@@ -48,9 +48,9 @@
     ],
     spb: [
       { id: 'spb-rent',   group: 'service', emoji: '🎛️', name: 'Аренда',                     desc: 'Почасовая аренда студии',        price: 1000, unit: '/ ч', opt: { type: 'hours', max: 12 } },
-      { id: 'spb-rec',    group: 'service', emoji: '🎙️', name: 'Запись со звукорежиссером',  desc: 'Запись с работой звукорежиссёра', price: 2000, unit: '/ ч', opt: { type: 'hours', max: 12 } },
-      { id: 'spb-mix',    group: 'service', emoji: '🎚️', name: 'Сведение',                   desc: 'Сведение вашего трека',          price: 6000, from: true, opt: { type: 'tracks', max: 20 }, photos: ['mix'] },
-      { id: 'spb-beat',   group: 'service', emoji: '🎹', name: 'Бит на заказ',               desc: 'Бит под ваш проект',             price: 6000, from: true, opt: { type: 'tracks', max: 20 }, photos: ['beat'] },
+      { id: 'spb-rec',    group: 'service', emoji: '🎙️', name: 'Запись со звукорежиссером',  desc: 'Запись с работой звукорежиссера', price: 2000, unit: '/ ч', opt: { type: 'hours', max: 12 } },
+      { id: 'spb-mix',    group: 'service', emoji: '🎚️', name: 'Сведение',                   desc: 'Сведение вашего трека',          price: 8000, from: true, opt: { type: 'tracks', max: 20 }, photos: ['mix'] },
+      { id: 'spb-beat',   group: 'service', emoji: '🎹', name: 'Бит на заказ',               desc: 'Бит под ваш проект',             price: 8000, from: true, opt: { type: 'tracks', max: 20 }, photos: ['beat'] },
       { id: 'spb-master', group: 'service', emoji: '💿', name: 'Мастеринг',                  desc: 'Финальная обработка трека',      price: 2000, from: true, opt: { type: 'tracks', max: 20 }, photos: ['master'] },
       { id: 'spb-dist',   group: 'service', emoji: '🚀', name: 'Дистрибуция',                desc: 'Выпуск трека на площадки',       price: 2000, photos: ['dist'] },
     ]
