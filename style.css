@@ -593,3 +593,117 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .card.soldout .photo { opacity: 0.9; }
 .btn:disabled.btn-ghost { opacity: 0.45; }
 .size-chip:disabled { opacity: 0.4; }
+
+/* Счётчик на чипе размера */
+.size-chip { position: relative; }
+.size-chip .cnt {
+  position: absolute; top: -7px; right: -6px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px;
+  display: grid; place-items: center; font-size: 10px; font-weight: 700; line-height: 1;
+  background: #fff; color: #000; box-shadow: 0 0 0 2px rgba(10, 10, 10, 0.9);
+}
+
+/* Поля формы: @username с префиксом, подсказки */
+.input-prefix {
+  display: flex; align-items: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-s);
+  transition: border-color var(--ease);
+}
+.input-prefix:focus-within { border-color: var(--accent); }
+.input-prefix b { padding-left: 16px; font-size: 16px; font-weight: 500; color: var(--muted); }
+.field .input-prefix input { border: 0; background: transparent; padding: 15px 16px 15px 2px; border-radius: 0 var(--radius-s) var(--radius-s) 0; }
+.field.invalid .input-prefix { border-color: #ff453a; }
+.hint { display: block; min-height: 0; margin-top: 6px; font-size: 12px; color: var(--muted); }
+.hint:empty { display: none; }
+.opt { margin-left: 4px; font-style: normal; font-size: 12px; opacity: 0.7; }
+.field input[type="tel"] { font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+
+/* ===== Экран подтверждения ===== */
+.done-wrap {
+  flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: calc(32px + var(--safe-top)) 28px calc(32px + var(--safe-bottom)); text-align: center;
+}
+.done-icon {
+  position: relative; width: 120px; height: 120px; margin-bottom: 28px; border-radius: 50%;
+  color: #30d158; filter: drop-shadow(0 0 28px rgba(48, 209, 88, 0.35));
+}
+.done-icon::after {                       /* расходящееся кольцо */
+  content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid currentColor; opacity: 0;
+}
+.done-icon svg { display: block; }
+.done-icon .ring { stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 327; stroke-dashoffset: 327; transform: rotate(-90deg); transform-origin: 60px 60px; }
+.done-icon .tick { stroke: currentColor; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 80; stroke-dashoffset: 80; }
+.done-icon.play .ring { animation: ringDraw 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.done-icon.play .tick { animation: tickDraw 0.4s ease-out 0.5s forwards; }
+.done-icon.play { animation: iconPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.45s; }
+.done-icon.play::after { animation: pulse 0.9s ease-out 0.6s; }
+@keyframes ringDraw { to { stroke-dashoffset: 0; } }
+@keyframes tickDraw { to { stroke-dashoffset: 0; } }
+@keyframes iconPop { 0% { transform: scale(1); } 50% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes pulse { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(1.7); opacity: 0; } }
+
+.done-title { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+.done-text { margin-top: 12px; font-size: 16px; line-height: 1.45; color: var(--muted); max-width: 320px; }
+.done-eta {
+  margin-top: 16px; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  background: var(--card); border: 1px solid var(--border);
+}
+.done-id { margin-top: 14px; font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
+.done-eta[hidden], .done-id[hidden] { display: none; }
+.done-btn { margin-top: 36px; max-width: 360px; }
+.screen.active .done-title, .screen.active .done-text, .screen.active .done-eta, .screen.active .done-id, .screen.active .done-btn { animation: fadeIn 0.5s ease 0.7s backwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .done-icon .ring, .done-icon .tick { stroke-dashoffset: 0 !important; }
+}
+
+/* ===== Шторка выбора даты и времени ===== */
+.book-body { overflow-y: auto; padding-bottom: 6px; }
+.book-label { margin: 14px 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.date-strip {
+  display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 8px; margin: 0 -20px; padding-left: 20px; padding-right: 20px;
+  scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.date-strip::-webkit-scrollbar { display: none; }
+.date-chip {
+  flex: none; width: 64px; padding: 10px 0; scroll-snap-align: start;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 16px;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+}
+.date-chip:active { transform: scale(0.95); }
+.date-chip small { font-size: 11px; color: var(--muted); transition: color 0.25s ease; }
+.date-chip b { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+.date-chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.date-chip.on small { color: var(--accent-text); opacity: 0.65; }
+
+.time-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.time-btn {
+  height: 48px; border-radius: 14px; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums;
+  background: var(--bg); border: 1px solid var(--border);
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+}
+.time-btn:active { transform: scale(0.96); }
+.time-btn.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.time-btn:disabled { opacity: 0.3; pointer-events: none; }
+#bookConfirm { margin-top: 12px; }
+
+/* чип на фото с датой/временем аренды; пустой контейнер не занимает места */
+.photo-sizes:empty { display: none; }
+.book-chip { padding: 0 12px; }
+.book-chip .pen { margin-left: 4px; opacity: 0.6; }
+.btn-note { font-size: 14px; }
+
+/* Шторка аренды: лента дат не выходит за края, время — сетка из 4 колонок (12:00–22:00) */
+.book-body { overflow-x: hidden; }
+.date-strip { margin: 0; padding: 2px 0 8px; }
+.time-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.time-btn { height: 44px; font-size: 15px; border-radius: 12px; }
+
+/* «Другая дата»: системный календарь поверх чипа (невидимый input ловит нажатие) */
+.date-chip.custom { position: relative; overflow: hidden; border-style: dashed; cursor: pointer; }
+.date-chip.custom.picked { border-style: solid; }
+.date-chip.custom b { font-size: 21px; line-height: 1.15; }
+.date-chip.custom input[type="date"] {
+  position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer;
+}
+.date-chip.custom input[type="date"]::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }

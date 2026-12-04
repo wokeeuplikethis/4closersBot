@@ -70,6 +70,22 @@
       <div class="sheet-total"><span>Итого</span><strong id="sheetTotal">0 ₽</strong></div>
       <button class="btn btn-primary btn-large" id="sheetCheckout">Оформить заявку</button>
     </div>
+
+    <div class="sheet-backdrop" id="bookBackdrop"></div>
+    <div class="sheet" id="bookSheet" role="dialog" aria-label="Дата и время">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 id="bookTitle">Аренда</h3>
+        <button class="sheet-close" id="bookClose">Закрыть</button>
+      </div>
+      <div class="book-body">
+        <p class="book-label">Дата</p>
+        <div class="date-strip" id="dateStrip"></div>
+        <p class="book-label">Время</p>
+        <div class="time-grid" id="timeGrid"></div>
+      </div>
+      <button class="btn btn-primary btn-large" id="bookConfirm" disabled>Подтвердить</button>
+    </div>
   </section>
 
   <!-- ЭКРАН 2: ЗАЯВКА -->
@@ -85,15 +101,25 @@
       <form id="orderForm" novalidate>
         <label class="field">
           <span>Имя</span>
-          <input type="text" name="name" id="fName" placeholder="Как к вам обращаться" autocomplete="name" required>
+          <input type="text" name="name" id="fName" placeholder="Как к вам обращаться" autocomplete="name" maxlength="60" required>
         </label>
         <label class="field">
-          <span>Телефон или @username</span>
-          <input type="text" name="contact" id="fContact" placeholder="+7 900 000-00-00" autocomplete="tel" required>
+          <span>Telegram</span>
+          <div class="input-prefix">
+            <b>@</b>
+            <input type="text" name="username" id="fUser" placeholder="username" maxlength="33"
+                   autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="text">
+          </div>
+          <small class="hint" id="userHint"></small>
+        </label>
+        <label class="field">
+          <span>Телефон <em class="opt">необязательно</em></span>
+          <input type="tel" name="phone" id="fPhone" placeholder="+7 (900) 000-00-00" maxlength="20"
+                 autocomplete="tel" inputmode="tel">
         </label>
         <label class="field">
           <span>Комментарий</span>
-          <textarea name="comment" id="fComment" rows="4" placeholder="Расскажите о проекте"></textarea>
+          <textarea name="comment" id="fComment" rows="4" maxlength="1000" placeholder="Расскажите о проекте"></textarea>
         </label>
 
         <input type="hidden" name="city" id="fCity">
@@ -102,6 +128,23 @@
         <p class="form-error" id="formError" role="alert"></p>
         <button type="submit" class="btn btn-primary btn-large" id="submitBtn">Отправить заявку</button>
       </form>
+    </main>
+  </section>
+
+  <!-- ЭКРАН 3: ЗАЯВКА ОТПРАВЛЕНА -->
+  <section id="screen-done" class="screen">
+    <main class="done-wrap">
+      <div class="done-icon" aria-hidden="true">
+        <svg viewBox="0 0 120 120" width="120" height="120" fill="none">
+          <circle class="ring" cx="60" cy="60" r="52"/>
+          <path class="tick" d="M36 62l16 16 32-34"/>
+        </svg>
+      </div>
+      <h1 class="done-title">Заявка успешно отправлена!</h1>
+      <p class="done-text">Менеджер свяжется с вами в ближайшее время</p>
+      <p class="done-eta" id="doneEta"></p>
+      <p class="done-id" id="doneId"></p>
+      <button class="btn btn-primary btn-large done-btn" id="doneBtn">Вернуться на главную</button>
     </main>
   </section>
 

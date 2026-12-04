@@ -5,6 +5,11 @@
   if (tg) { tg.ready(); tg.expand(); }
 
   /* ---------- Картинки: кладите файлы в папку images/ (подробности — images/README.txt) ---------- */
+  const RENT_SLOTS = Array.from({ length: 11 }, (_, i) => String(12 + i) + ':00');   // 12:00 … 22:00 каждый час   // слоты времени для аренды
+  const RENT_MAX_DAYS = 365;                                                   // дальше этого срока записаться нельзя
+  const RENT_DAYS = 7;                                                         // дат вперёд (включая сегодня)
+  const REPLY_TIME = 'Примерное время ожидания 15 минут';   // подпись на экране подтверждения; пустая строка '' — скрыть
+
   const IMG = {
     logo: 'images/logo',                     // images/logo.png  (.svg / .webp / .jpg)
     city: (c) => `images/cities/${c}`,       // images/cities/msk.png, images/cities/spb.png
@@ -33,24 +38,25 @@
   /* ---------- Данные ---------- */
   const ADDRESSES = { msk: 'ул. Правды 24с3', spb: 'ул. 7-ая Советская 22' };   // адрес студии в шапке
   const CITIES = { msk: 'Москве', spb: 'Санкт-Петербурге' };
+  const CITY_SHORT = { msk: 'МСК', spb: 'СПБ' };
   const CITY_NAMES = { msk: 'Москва', spb: 'Санкт-Петербург' };
 
   // group: 'service' → раздел «Услуги», 'merch' → раздел «Мерч»
   const SERVICES = {
     msk: [
-      { id: 'msk-light',  group: 'service', emoji: '💡', name: 'Аренда LIGHT ROOM',          desc: 'Почасовая аренда комнаты',       price: 850,  unit: '/ ч', opt: { type: 'hours', max: 12 } },
-      { id: 'msk-pro',    group: 'service', emoji: '🎛️', name: 'Аренда PRO ROOM',            desc: 'Почасовая аренда комнаты',       price: 1200, unit: '/ ч', opt: { type: 'hours', max: 12 } },
-      { id: 'msk-rec',    group: 'service', emoji: '🎙️', name: 'Запись со звукорежиссером',  desc: 'Запись с работой звукорежиссера', price: 2500, unit: '/ ч', opt: { type: 'hours', max: 12 } },
+      { id: 'msk-rec',    group: 'service', emoji: '🎙️', name: 'Запись со звукорежиссером',  desc: 'Запись с работой звукорежиссёра', price: 2500, unit: '/ ч', opt: { type: 'hours', max: 12 }, rent: 'engineer', book: true },
+      { id: 'msk-pro',    group: 'service', emoji: '🎛️', name: 'Аренда PRO ROOM',            desc: 'Почасовая аренда комнаты',       price: 1200, unit: '/ ч', opt: { type: 'hours', max: 12 }, rent: 'solo', book: true },
+      { id: 'msk-light',  group: 'service', emoji: '💡', name: 'Аренда LIGHT ROOM',          desc: 'Почасовая аренда комнаты',       price: 850,  unit: '/ ч', opt: { type: 'hours', max: 12 }, rent: 'solo', book: true },
       { id: 'msk-mix',    group: 'service', emoji: '🎚️', name: 'Сведение',                   desc: 'Сведение вашего трека',          price: 8000, from: true, opt: { type: 'tracks', max: 20 }, photos: ['mix'] },
       { id: 'msk-beat',   group: 'service', emoji: '🎹', name: 'Бит на заказ',               desc: 'Бит под ваш проект',             price: 8000, from: true, opt: { type: 'tracks', max: 20 }, photos: ['beat'] },
       { id: 'msk-master', group: 'service', emoji: '💿', name: 'Мастеринг',                  desc: 'Финальная обработка трека',      price: 2000, from: true, opt: { type: 'tracks', max: 20 }, photos: ['master'] },
       { id: 'msk-dist',   group: 'service', emoji: '🚀', name: 'Дистрибуция',                desc: 'Выпуск трека на площадки',       price: 2000, photos: ['dist'] },
     ],
     spb: [
-      { id: 'spb-rent',   group: 'service', emoji: '🎛️', name: 'Аренда',                     desc: 'Почасовая аренда студии',        price: 1000, unit: '/ ч', opt: { type: 'hours', max: 12 } },
-      { id: 'spb-rec',    group: 'service', emoji: '🎙️', name: 'Запись со звукорежиссером',  desc: 'Запись с работой звукорежиссера', price: 2000, unit: '/ ч', opt: { type: 'hours', max: 12 } },
-      { id: 'spb-mix',    group: 'service', emoji: '🎚️', name: 'Сведение',                   desc: 'Сведение вашего трека',          price: 8000, from: true, opt: { type: 'tracks', max: 20 }, photos: ['mix'] },
-      { id: 'spb-beat',   group: 'service', emoji: '🎹', name: 'Бит на заказ',               desc: 'Бит под ваш проект',             price: 8000, from: true, opt: { type: 'tracks', max: 20 }, photos: ['beat'] },
+      { id: 'spb-rec',    group: 'service', emoji: '🎙️', name: 'Запись со звукорежиссером',  desc: 'Запись с работой звукорежиссёра', price: 2000, unit: '/ ч', opt: { type: 'hours', max: 12 }, rent: 'engineer', book: true },
+      { id: 'spb-rent',   group: 'service', emoji: '🎛️', name: 'Аренда студии',                     desc: 'Почасовая аренда студии',        price: 1000, unit: '/ ч', opt: { type: 'hours', max: 12 }, rent: 'solo', book: true },
+      { id: 'spb-mix',    group: 'service', emoji: '🎚️', name: 'Сведение',                   desc: 'Сведение вашего трека',          price: 6000, from: true, opt: { type: 'tracks', max: 20 }, photos: ['mix'] },
+      { id: 'spb-beat',   group: 'service', emoji: '🎹', name: 'Бит на заказ',               desc: 'Бит под ваш проект',             price: 6000, from: true, opt: { type: 'tracks', max: 20 }, photos: ['beat'] },
       { id: 'spb-master', group: 'service', emoji: '💿', name: 'Мастеринг',                  desc: 'Финальная обработка трека',      price: 2000, from: true, opt: { type: 'tracks', max: 20 }, photos: ['master'] },
       { id: 'spb-dist',   group: 'service', emoji: '🚀', name: 'Дистрибуция',                desc: 'Выпуск трека на площадки',       price: 2000, photos: ['dist'] },
     ]
@@ -68,25 +74,28 @@
   const INFO = {
     'Аренда LIGHT ROOM': { send: 'Желаемые дату и время.', get: 'Подтверждённую бронь и доступ в студию в назначенное время. Оплата — за каждый час.' },
     'Аренда PRO ROOM': { send: 'Желаемые дату и время.', get: 'Подтверждённую бронь и доступ в студию в назначенное время. Оплата — за каждый час.' },
-    'Аренда': { send: 'Желаемые дату и время.', get: 'Подтверждённую бронь и доступ в студию в назначенное время. Оплата — за каждый час.' },
+    'Аренда студии': { send: 'Желаемые дату и время.', get: 'Подтверждённую бронь и доступ в студию в назначенное время. Оплата — за каждый час.' },
     'Запись со звукорежиссером': { send: 'Желаемые дату и время, а также пару слов о вашем проекте.', get: 'Запись с участием звукорежиссёра и записанный материал по итогам сессии. Оплата — за каждый час.' },
     'Сведение': { send: 'Дорожки вашего трека и пожелания по звучанию.', get: 'Сведённый трек. Детали и сроки уточним после заявки.' },
     'Бит на заказ': { send: 'Описание идеи, примеры звучания, которые вам близки, и пожелания.', get: 'Бит, подготовленный под ваш проект. Детали и сроки уточним после заявки.' },
     'Мастеринг': { send: 'Готовый к финальной обработке трек.', get: 'Мастер-версию трека, подготовленную к выпуску. Детали и сроки уточним после заявки.' },
     'БЛИЗКИЕ Long sleeve polo': { send: 'Выбранный размер.', get: 'Long sleeve polo «БЛИЗКИЕ». Детали и сроки уточним после заявки.' },
-    'БЛИЗКИЕ ZIP HOODIE': { note: 'Эта позиция раскуплена и недоступна для заказа.' },
-    'Футболка «OPSM»': { note: 'Эта позиция раскуплена и недоступна для заказа.' },
-    'Футболка «БЛИЗКИЕ»': { note: 'Эта позиция раскуплена и недоступна для заказа.' },
+    'БЛИЗКИЕ ZIP HOODIE': { note: 'Нет в наличии. Эту позицию сейчас нельзя заказать.' },
+    'Футболка «OPSM»': { note: 'Нет в наличии. Эту позицию сейчас нельзя заказать.' },
+    'Футболка «БЛИЗКИЕ»': { note: 'Нет в наличии. Эту позицию сейчас нельзя заказать.' },
     'Дистрибуция': { send: 'Трек, обложку и основные данные о релизе.', get: 'Выпуск релиза на цифровых площадках. Детали и сроки уточним после заявки.' }
   };
 
   /* ---------- Состояние ---------- */
   let city = 'msk';
   let cart = [];            // то, что видно сейчас: услуги текущего города + мерч (собирается из store)
-  // выбор запоминается: услуги отдельно по городам, мерч общий
+  // выбор запоминается: услуги отдельно по городам, мерч общий; в нижней панели виден общий итог
   const store = { msk: [], spb: [], merch: [] };
-  const bucketOf = (s) => (s.group === 'merch' ? store.merch : store[city]);
-  const deriveCart = () => { cart = [...store[city], ...store.merch]; };
+  const cityOf = (s) => (SERVICES.msk.includes(s) ? 'msk' : SERVICES.spb.includes(s) ? 'spb' : null);
+  const bucketOf = (s) => (s.group === 'merch' ? store.merch : store[cityOf(s)]);
+  const otherCity = () => (city === 'msk' ? 'spb' : 'msk');
+  // корзина общая: выбор из обоих городов + мерч; услуги текущего города идут первыми
+  const deriveCart = () => { cart = [...store[city], ...store[otherCity()], ...store.merch]; };
   let sending = false;
 
   const $ = (s) => document.querySelector(s);
@@ -101,7 +110,7 @@
 
   /* ---------- Опции карточек: часы / треки / размер ---------- */
   const opts = {};                                  // id → { qty, size } — выбор на карточке
-  const findService = (id) => SERVICES[city].find((s) => s.id === id) || MERCH.find((s) => s.id === id);
+  const findService = (id) => SERVICES.msk.concat(SERVICES.spb, MERCH).find((s) => s.id === id);
   function optOf(s) {
     if (!opts[s.id]) {
       const it = [...store.msk, ...store.spb, ...store.merch].find((c) => c.id === s.id);   // восстанавливаем из корзины
@@ -110,18 +119,36 @@
     }
     return opts[s.id];
   }
-  const qtyLabel = (s, q) => (s.opt.type === 'hours' ? q + ' ч' : q + ' ' + plural(q, 'трек', 'трека', 'треков'));
-  const detail = (c) =>
+  const maxQty = (s) => (s.opt && s.opt.max) || 10;
+  const qtyLabel = (s, q) =>
+    s.opt.type === 'hours' ? q + ' ч' :
+    s.opt.type === 'tracks' ? q + ' ' + plural(q, 'трек', 'трека', 'треков') : q + ' шт';
+  // позиция корзины: услуга — по id; мерч с размерами — по id + размер (разные размеры = разные строки)
+  // «аренда соло» и «со звукарем» взаимоисключают друг друга; возвращает, что именно выбрано
+  const rentBlock = (s) => {
+    if (!s.rent) return '';
+    const other = s.rent === 'solo' ? 'engineer' : 'solo';
+    return cart.some((c) => c.rent === other) ? other : '';
+  };
+  const itemKey = (c) => (c.type === 'size' ? c.id + '|' + c.size : c.id);
+  const itemFor = (s) => {
+    const o = optOf(s);
+    return cart.find((c) => c.id === s.id && (s.opt && s.opt.type === 'size' ? c.size === o.size : true));
+  };
+  const qtyDetail = (c) =>
     c.type === 'hours' ? c.qty + ' ч' :
     c.type === 'tracks' ? c.qty + ' ' + plural(c.qty, 'трек', 'трека', 'треков') :
-    c.type === 'size' ? c.size : '';
-  const lineSum = (c) => c.price * (c.type === 'hours' || c.type === 'tracks' ? c.qty : 1);
+    c.type === 'size' ? c.size + (c.qty > 1 ? ' × ' + c.qty : '') : '';
+  const detail = (c) => (c.date ? c.date + ', ' + c.time + (qtyDetail(c) ? ', ' + qtyDetail(c) : '') : qtyDetail(c));
+  const lineSum = (c) => c.price * c.qty;
   const lineText = (c) => (c.from ? 'от ' : '') + fmt(lineSum(c));
-  const itemTitle = (c) => c.name + (detail(c) ? ' (' + detail(c) + ')' : '');
+  const multiCity = () => new Set(cart.map((c) => c.city).filter(Boolean)).size > 1;
+  const itemTitle = (c) => c.name + (detail(c) ? ' (' + detail(c) + ')' : '') + (c.city && multiCity() ? ' [' + CITY_SHORT[c.city] + ']' : '');
   function makeItem(s) {
     const o = optOf(s);
-    return { id: s.id, name: s.name, price: s.price, unit: s.unit || '', from: !!s.from,
-             type: s.opt ? s.opt.type : '', qty: o.qty, size: o.size };
+    return { id: s.id, name: s.name, city: s.group === 'merch' ? '' : cityOf(s), price: s.price, unit: s.unit || '', from: !!s.from,
+             type: s.opt ? s.opt.type : '', qty: s.opt && s.opt.type === 'size' ? 1 : o.qty, size: o.size,
+             rent: s.rent || '', date: '', dateKey: '', time: '' };
   }
 
   const totalSum = () => cart.reduce((s, c) => s + lineSum(c), 0);
@@ -130,26 +157,40 @@
   const priceHtml = (s) => s.soldOut ? '<span class="sold">SOLD OUT</span>' :
     (s.from ? '<small class="pre">от</small> ' : '') + fmt(s.price) + (s.unit ? ' <small>' + s.unit + '</small>' : '');
 
-  // Размеры мерча — чипы поверх фото (высота карточек остаётся одинаковой)
-  function sizesHtml(s) {
-    if (!s.opt || s.opt.type !== 'size') return '';
+  // Размеры мерча — чипы поверх фото; на чипе — сколько штук этого размера уже в корзине
+  function sizeChips(s) {
     const o = optOf(s);
-    return '<div class="photo-sizes">' +
-      s.opt.sizes.map((z) => `<button type="button" class="size-chip ${!s.soldOut && o.size === z ? 'on' : ''}" data-size="${z}" ${s.soldOut ? 'disabled' : ''}>${z}</button>`).join('') +
-      '</div>';
+    return s.opt.sizes.map((z) => {
+      const n = (cart.find((c) => c.id === s.id && c.size === z) || {}).qty || 0;
+      return `<button type="button" class="size-chip ${!s.soldOut && o.size === z ? 'on' : ''}" data-size="${z}" ${s.soldOut ? 'disabled' : ''}>${z}${n ? `<span class="cnt">${n}</span>` : ''}</button>`;
+    }).join('');
+  }
+  // на фото: размеры мерча или (для аренды) выбранные дата и время — по нажатию можно изменить
+  function photoChips(s) {
+    if (s.book) {
+      const it = itemFor(s);
+      return it && it.date ? `<button type="button" class="size-chip on book-chip" data-rebook>📅 ${it.date}, ${it.time} <span class="pen">✎</span></button>` : '';
+    }
+    return sizeChips(s);
+  }
+  function sizesHtml(s) {
+    if (!s.book && !(s.opt && s.opt.type === 'size')) return '';
+    return `<div class="photo-sizes">${photoChips(s)}</div>`;
   }
 
-  // Нижняя зона карточки одной высоты: кнопка «Добавить» → после добавления превращается в счётчик − 2 ч +
-  function actionHtml(s, on) {
-    if (s.soldOut) return '<button class="btn btn-ghost" disabled>Раскуплено</button>';
-    if (on && s.opt && (s.opt.type === 'hours' || s.opt.type === 'tracks')) {
-      const q = optOf(s).qty;
+  // Нижняя зона карточки одной высоты: «Добавить» → счётчик − N + (для мерча — для выбранного размера)
+  function actionHtml(s) {
+    if (s.soldOut) return '<button class="btn btn-ghost" disabled>Нет в наличии</button>';
+    const item = itemFor(s);
+    const blocked = !item && rentBlock(s);
+    if (blocked) return `<button class="btn btn-ghost btn-note" disabled>${blocked === 'solo' ? 'Выбрана аренда соло' : 'Выбрана запись со звукарем'}</button>`;
+    if (item && s.opt) {
       return `<div class="stepper-btn">` +
         `<button type="button" data-step="-1" aria-label="Меньше">−</button>` +
-        `<span class="step-val">${qtyLabel(s, q)}</span>` +
-        `<button type="button" data-step="1" aria-label="Больше" ${q >= s.opt.max ? 'disabled' : ''}>+</button></div>`;
+        `<span class="step-val">${qtyLabel(s, item.qty)}</span>` +
+        `<button type="button" data-step="1" aria-label="Больше" ${item.qty >= maxQty(s) ? 'disabled' : ''}>+</button></div>`;
     }
-    return `<button class="btn ${on ? 'btn-ghost' : 'btn-primary'}" data-add="${s.id}">${on ? '− Убрать' : '+ Добавить'}</button>`;
+    return `<button class="btn ${item ? 'btn-ghost' : 'btn-primary'}" data-add="${s.id}">${item ? '− Убрать' : '+ Добавить'}</button>`;
   }
 
   function infoHtml(s) {
@@ -240,9 +281,14 @@
 
   function updateCartBar() {
     deriveCart();
+    document.querySelectorAll('.card').forEach((card) => {          // обновляем блокировку «соло / со звукарем»
+      const s = findService(card.dataset.id);
+      if (s && s.rent && !cart.some((c) => c.id === s.id)) card.querySelector('.action').innerHTML = actionHtml(s);
+    });
     const n = cart.length;
     const empty = n === 0;
-    $('#cartCount').textContent = empty ? 'Добавьте услуги из списка' : n + ' ' + plural(n, 'позиция', 'позиции', 'позиций');
+    const units = cart.reduce((a, c) => a + (c.type === 'size' ? c.qty : 1), 0);   // штуки мерча считаются отдельно
+    $('#cartCount').textContent = empty ? 'Добавьте услуги из списка' : units + ' ' + plural(units, 'позиция', 'позиции', 'позиций');
     $('#cartTotal').textContent = empty ? 'Ничего не выбрано' : fmtTotal();
     $('#cartBar').classList.toggle('empty', empty);
     $('#checkoutBtn').disabled = empty;
@@ -251,74 +297,176 @@
   }
 
   // точечно обновляем карточку, чтобы не сбрасывать скролл карусели
-  function syncCard(id, on) {
+  function syncCard(id) {
+    deriveCart();
     const card = document.querySelector(`.card[data-id="${id}"]`);
-    if (!card) return;
-    card.classList.toggle('selected', on);
-    card.querySelector('.action').innerHTML = actionHtml(findService(id), on);
+    if (!card) return;                                   // карточки другого города на экране нет — это нормально
+    const s = findService(id);
+    card.classList.toggle('selected', cart.some((c) => c.id === id));
+    card.querySelector('.action').innerHTML = actionHtml(s);
+    const sz = card.querySelector('.photo-sizes');
+    if (sz) sz.innerHTML = photoChips(s);
+  }
+
+  function dropItem(item) {
+    [store.msk, store.spb, store.merch].forEach((b) => { const i = b.indexOf(item); if (i >= 0) b.splice(i, 1); });
+    const s = findService(item.id);
+    if (s && item.type !== 'size' && opts[s.id]) opts[s.id].qty = 1;
+    syncCard(item.id);
+    updateCartBar();
+    haptic('light');
+  }
+
+  /* ---------- Дата и время аренды (шторка) ---------- */
+  const WD = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+  const MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+  let booking = null;                                   // { id, key, time }
+
+  function mskNow() {                                   // студия работает по московскому времени
+    const o = {};
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).forEach((p) => { o[p.type] = p.value; });
+    return { y: +o.year, m: +o.month, d: +o.day, h: +o.hour, min: +o.minute };
+  }
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const keyOf = (dt) => `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`;
+  const todayKey = () => { const n = mskNow(); return keyOf(new Date(Date.UTC(n.y, n.m - 1, n.d))); };
+  const maxKey = () => { const n = mskNow(); return keyOf(new Date(Date.UTC(n.y, n.m - 1, n.d + RENT_MAX_DAYS))); };
+  const validKey = (k) => /^\d{4}-\d{2}-\d{2}$/.test(k || '') && k >= todayKey() && k <= maxKey();
+  // подпись даты: 15.05; если год не текущий — 15.05.2027
+  function dayInfo(key) {
+    const [y, m, d] = key.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    return { key, label: `${pad2(d)}.${pad2(m)}` + (y === mskNow().y ? '' : '.' + y), wd: WD[dt.getUTCDay()], day: d, mon: MON[m - 1] };
+  }
+  function bookingDays() {
+    const n = mskNow();
+    return Array.from({ length: RENT_DAYS }, (_, i) => {
+      const info = dayInfo(keyOf(new Date(Date.UTC(n.y, n.m - 1, n.d + i))));
+      return i === 0 ? { ...info, wd: 'Сегодня' } : info;
+    });
+  }
+  const slotPast = (t, key) => {                        // для сегодняшнего дня прошедшие слоты недоступны
+    if (key !== todayKey()) return false;
+    const n = mskNow(), [h, m] = String(t || '').split(':').map(Number);
+    return h * 60 + m <= n.h * 60 + n.min;
+  };
+
+  function renderTimes() {
+    $('#timeGrid').innerHTML = RENT_SLOTS.map((t) =>
+      `<button type="button" class="time-btn ${t === booking.time ? 'on' : ''}" data-time="${t}" ${slotPast(t, booking.key) ? 'disabled' : ''}>${t}</button>`).join('');
+    $('#bookConfirm').disabled = !(booking.key && booking.time);
+  }
+  // подсветка выбранной даты: либо чип из ленты, либо «Другая дата» (показывает выбранный день)
+  function selectKey(key) {
+    booking.key = key;
+    const strip = $('#dateStrip');
+    let inStrip = false;
+    strip.querySelectorAll('[data-day]').forEach((x) => { const on = x.dataset.day === key; inStrip = inStrip || on; x.classList.toggle('on', on); });
+    const cu = $('#dateCustom'), inp = $('#dateInput');
+    if (key && !inStrip) {
+      const i = dayInfo(key);
+      cu.querySelector('.c1').textContent = i.wd; cu.querySelector('.c2').textContent = i.day; cu.querySelector('.c3').textContent = i.mon;
+      cu.classList.add('on', 'picked'); inp.value = key;
+    } else {
+      cu.querySelector('.c1').textContent = 'Другая'; cu.querySelector('.c2').textContent = '📅'; cu.querySelector('.c3').textContent = 'дата';
+      cu.classList.remove('on', 'picked'); inp.value = '';
+    }
+    if (slotPast(booking.time, key)) booking.time = '';
+    renderTimes();
+  }
+
+  function openBooking(s) {
+    const days = bookingDays(), cur = itemFor(s);
+    const key = cur && validKey(cur.dateKey) ? cur.dateKey : days[0].key;
+    booking = { id: s.id, key, time: cur && cur.time && !slotPast(cur.time, key) ? cur.time : '' };
+    $('#bookTitle').textContent = s.name;
+    $('#dateStrip').innerHTML = days.map((d) =>
+      `<button type="button" class="date-chip" data-day="${d.key}"><small>${d.wd}</small><b>${d.day}</b><small>${d.mon}</small></button>`).join('') +
+      `<label class="date-chip custom" id="dateCustom"><small class="c1"></small><b class="c2"></b><small class="c3"></small>` +
+      `<input type="date" id="dateInput" min="${todayKey()}" max="${maxKey()}" aria-label="Другая дата"></label>`;
+    $('#dateStrip').scrollLeft = 0;
+    selectKey(key);
+    $('#bookBackdrop').classList.add('open');
+    $('#bookSheet').classList.add('open');
+    haptic('light');
+  }
+  function closeBooking() {
+    $('#bookBackdrop').classList.remove('open');
+    $('#bookSheet').classList.remove('open');
+    booking = null;
+  }
+  function confirmBooking() {
+    if (!booking || !booking.time || !validKey(booking.key)) return;
+    const s = findService(booking.id), day = dayInfo(booking.key);
+    if (!s || slotPast(booking.time, booking.key)) return renderTimes();
+    const cur = itemFor(s);
+    if (cur) { cur.date = day.label; cur.dateKey = day.key; cur.time = booking.time; }   // правка даты/времени уже добавленной аренды
+    else {
+      if (rentBlock(s)) return closeBooking();
+      const item = makeItem(s);
+      item.date = day.label; item.dateKey = day.key; item.time = booking.time;           // в cart попадают поля date и time
+      bucketOf(s).push(item);
+    }
+    const id = s.id;
+    closeBooking();
+    syncCard(id);
+    updateCartBar();
+    haptic('medium');
   }
 
   function toggleService(id) {
     const s = findService(id), bucket = bucketOf(s);
-    const idx = bucket.findIndex((c) => c.id === id);
-    if (idx >= 0) { bucket.splice(idx, 1); optOf(s).qty = 1; }
-    else {
-      if (s.soldOut) return;
-      if (s.opt && s.opt.type === 'size' && !optOf(s).size) {       // размер обязателен
-        const row = document.querySelector(`.card[data-id="${id}"] .photo-sizes`);
-        row.classList.remove('need'); void row.offsetWidth; row.classList.add('need');
-        try { tg && tg.HapticFeedback.notificationOccurred('warning'); } catch (_) {}
-        return;
-      }
-      bucket.push(makeItem(s));
+    const cur = itemFor(s);
+    if (cur) return dropItem(cur);
+    if (s.soldOut || rentBlock(s)) return;
+    if (s.book) return openBooking(s);                              // аренда: сначала дата и время
+    if (s.opt && s.opt.type === 'size' && !optOf(s).size) {       // размер обязателен
+      const row = document.querySelector(`.card[data-id="${id}"] .photo-sizes`);
+      row.classList.remove('need'); void row.offsetWidth; row.classList.add('need');
+      try { tg && tg.HapticFeedback.notificationOccurred('warning'); } catch (_) {}
+      return;
     }
-    deriveCart();
-    syncCard(id, idx < 0);
+    bucket.push(makeItem(s));
+    syncCard(id);
     updateCartBar();
     haptic('light');
   }
 
   function changeQty(id, d) {
-    const s = findService(id), o = optOf(s);
-    if (o.qty + d < 1) return removeFromCart(id);          // − на единице = убрать из корзины
-    o.qty = Math.min(s.opt.max, o.qty + d);
+    const s = findService(id), item = itemFor(s);
+    if (!item) return;
+    if (item.qty + d < 1) return dropItem(item);           // − на единице = убрать
+    item.qty = Math.min(maxQty(s), item.qty + d);
+    if (s.opt.type !== 'size') optOf(s).qty = item.qty;
     const card = document.querySelector(`.card[data-id="${id}"]`);
-    card.querySelector('.step-val').textContent = qtyLabel(s, o.qty);
-    card.querySelector('[data-step="1"]').disabled = o.qty >= s.opt.max;
-    const item = cart.find((c) => c.id === id);
-    if (item) { item.qty = o.qty; updateCartBar(); }
+    card.querySelector('.step-val').textContent = qtyLabel(s, item.qty);
+    card.querySelector('[data-step="1"]').disabled = item.qty >= maxQty(s);
+    const sz = card.querySelector('.photo-sizes');
+    if (sz) sz.innerHTML = photoChips(s);
+    updateCartBar();
     haptic('light');
   }
 
   function chooseSize(id, z) {
     const s = findService(id);
     optOf(s).size = z;
-    const row = document.querySelector(`.card[data-id="${id}"] .photo-sizes`);
-    row.classList.remove('need');
-    row.querySelectorAll('.size-chip').forEach((b) => b.classList.toggle('on', b.dataset.size === z));
-    const item = cart.find((c) => c.id === id);
-    if (item) { item.size = z; updateCartBar(); }
+    document.querySelector(`.card[data-id="${id}"] .photo-sizes`).classList.remove('need');
+    syncCard(id);                                           // кнопка/счётчик показывают количество именно этого размера
     haptic('light');
   }
 
-  function removeFromCart(id) {
-    const s = findService(id), bucket = bucketOf(s);
-    const idx = bucket.findIndex((c) => c.id === id);
-    if (idx < 0) return;
-    bucket.splice(idx, 1);
-    optOf(s).qty = 1;
-    deriveCart();
-    syncCard(id, false);
-    updateCartBar();
-    haptic('light');
+  function removeFromCart(key) {
+    const item = [...store.msk, ...store.spb, ...store.merch].find((c) => itemKey(c) === key);
+    if (item) dropItem(item);
   }
 
   /* ---------- Шторка «Выбрано» ---------- */
   function renderSheet() {
     $('#sheetList').innerHTML = cart.map((c) => `
       <li>
-        <div class="sl-name">${c.name}<small>${detail(c) ? detail(c) + ' · ' : ''}${lineText(c)}</small></div>
-        <button class="sl-remove" data-remove="${c.id}" aria-label="Убрать ${c.name}">✕</button>
+        <div class="sl-name">${c.name}<small>${c.city ? CITY_SHORT[c.city] + ' · ' : ''}${detail(c) ? detail(c) + ' · ' : ''}${lineText(c)}</small></div>
+        <button class="sl-remove" data-remove="${itemKey(c)}" aria-label="Убрать ${c.name}">✕</button>
       </li>`).join('');
     $('#sheetTotal').textContent = fmtTotal();
   }
@@ -350,6 +498,71 @@
     haptic('medium');
   }
 
+  /* ---------- Форма: очистка текста, телефон, username ---------- */
+  // убираем управляющие и «невидимые» символы (в т. ч. подмену направления текста), чтобы в заявку не попал мусор
+  const BAD_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B\u200C\u200E\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g;
+  const oneLine = (s) => String(s || '').replace(BAD_CHARS, '').replace(/\s+/g, ' ').trim();
+  const multiLine = (s) => String(s || '').replace(/\r\n?/g, '\n').replace(BAD_CHARS, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  const sanitizeUser = (s) => String(s || '').replace(/^[@\s]+/, '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 32);
+
+  // цифры телефона: 8… и 9… без «+» трактуем как российский номер
+  function phoneDigits(raw) {
+    const t = String(raw || '').trim();
+    let d = t.replace(/\D/g, '');
+    if (!d) return '';
+    if (!t.startsWith('+')) { if (d[0] === '8') d = '7' + d.slice(1); else if (d[0] === '9') d = '7' + d; }
+    return d.slice(0, d[0] === '7' ? 11 : 15);
+  }
+  function fmtPhone(d) {
+    if (!d) return '';
+    if (d[0] === '7') {                                   // +7 (900) 123-45-67
+      let o = '+7';
+      if (d.length > 1) o += ' (' + d.slice(1, 4);
+      if (d.length >= 4) o += ')';
+      if (d.length > 4) o += ' ' + d.slice(4, 7);
+      if (d.length > 7) o += '-' + d.slice(7, 9);
+      if (d.length > 9) o += '-' + d.slice(9, 11);
+      return o;
+    }
+    return '+' + d.replace(/(\d{3})(?=\d)/g, '$1 ');       // другие страны: +380 441 234 567
+  }
+  const phoneOk = (d) => (d[0] === '7' ? d.length === 11 : d.length >= 10 && d.length <= 15);
+
+  function initFormFields() {
+    const ph = $('#fPhone'), us = $('#fUser');
+    ph.addEventListener('focus', () => { if (!ph.value) { ph.value = '+7'; ph.dataset.d = '7'; } });
+    ph.addEventListener('blur', () => { if (ph.value === '+7' || ph.value === '+') { ph.value = ''; ph.dataset.d = ''; } });
+    ph.addEventListener('input', (e) => {
+      const prev = ph.dataset.d || '';
+      let d = phoneDigits(ph.value);
+      if (e.inputType && e.inputType.startsWith('delete') && d === prev && d) d = d.slice(0, -1);   // стёрли «(» или «-» — убираем цифру
+      ph.dataset.d = d;
+      ph.value = d ? fmtPhone(d) : (ph.value.trim() === '+' ? '+' : '');
+      try { ph.setSelectionRange(ph.value.length, ph.value.length); } catch (_) {}
+    });
+    us.addEventListener('input', () => { us.value = sanitizeUser(us.value); us.dataset.touched = '1'; $('#userHint').textContent = ''; });
+    $('#fName').addEventListener('input', () => { const n = $('#fName'); n.value = n.value.replace(BAD_CHARS, ''); n.dataset.touched = '1'; });
+  }
+
+  // данные пользователя из Telegram (если initDataUnsafe пуст — разбираем подписанную строку initData)
+  function tgUser() {
+    if (!tg) return {};
+    const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+    if (u) return u;
+    try { return JSON.parse(new URLSearchParams(tg.initData || '').get('user') || '{}') || {}; } catch (_) { return {}; }
+  }
+
+  // имя и @username подтягиваем из Telegram (можно поправить руками; если уже правили — не трогаем)
+  function prefillForm() {
+    const u = tgUser();
+    const nm = $('#fName'), us = $('#fUser');
+    if (!nm.value && !nm.dataset.touched) nm.value = oneLine([u.first_name, u.last_name].filter(Boolean).join(' ')).slice(0, 60);
+    if (!us.value && !us.dataset.touched) {
+      if (u.username) { us.value = sanitizeUser(u.username); $('#userHint').textContent = 'Подставлено из вашего Telegram'; }
+      else if (tg && tg.initData) $('#userHint').textContent = 'В вашем Telegram не указан username — введите его или оставьте телефон';
+    }
+  }
+
   /* ---------- Навигация ---------- */
   function show(name) {
     document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
@@ -357,15 +570,27 @@
     document.body.classList.toggle('on-form', name === 'form');
     const sc = document.querySelector('#screen-' + name + ' .scroll'); if (sc) sc.scrollTop = 0;
     if (tg) {
-      if (name === 'form') { tg.BackButton.show(); } else { tg.BackButton.hide(); }
+      if (name === 'form' || name === 'done') { tg.BackButton.show(); } else { tg.BackButton.hide(); }
     }
+  }
+
+  function showDone(orderId) {
+    $('#doneEta').textContent = REPLY_TIME;
+    $('#doneEta').hidden = !REPLY_TIME;
+    $('#doneId').textContent = orderId ? 'Заявка ' + orderId : '';
+    $('#doneId').hidden = !orderId;
+    const icon = document.querySelector('.done-icon');           // перезапуск анимации галочки
+    icon.classList.remove('play'); void icon.offsetWidth; icon.classList.add('play');
+    show('done');
   }
 
   function openForm() {
     if (!cart.length) return;
     closeSheet();
+    prefillForm();                  // на случай, если данные Telegram появились позже запуска
     $('#selectedList').textContent = cart.map((c) => itemTitle(c) + ' — ' + lineText(c)).join(' · ') + '  |  Итого: ' + fmtTotal();
-    $('#fCity').value = CITY_NAMES[city];
+    const cs = [...new Set(cart.map((c) => c.city).filter(Boolean))];
+    $('#fCity').value = cs.length ? cs.map((k) => CITY_NAMES[k]).join(' + ') : CITY_NAMES[city];
     $('#fServices').value = cart.map(itemTitle).join(', ');
     $('#formError').textContent = '';
     show('form');
@@ -376,26 +601,37 @@
     e.preventDefault();
     if (sending) return;
 
-    const name = $('#fName').value.trim();
-    const contact = $('#fContact').value.trim();
-    const comment = $('#fComment').value.trim();
+    const name = oneLine($('#fName').value).slice(0, 60);
+    const username = sanitizeUser($('#fUser').value);
+    const d = phoneDigits($('#fPhone').value);
+    const comment = multiLine($('#fComment').value).slice(0, 1000);
 
-    $('#fName').closest('.field').classList.toggle('invalid', !name);
-    $('#fContact').closest('.field').classList.toggle('invalid', !contact);
-    if (!name || !contact) {
-      $('#formError').textContent = 'Укажите имя и контакт для связи.';
+    const badUser = !!username && !/^[A-Za-z0-9_]{5,32}$/.test(username);
+    const badPhone = !!d && !phoneOk(d);
+    const mark = (sel, bad) => $(sel).closest('.field').classList.toggle('invalid', bad);
+    mark('#fName', !name); mark('#fUser', badUser); mark('#fPhone', badPhone);
+    const err = !name ? 'Укажите имя.'
+      : badUser ? 'Username: от 5 до 32 символов — латиница, цифры и «_».'
+      : badPhone ? 'Проверьте номер телефона.' : '';
+    if (err) {
+      $('#formError').textContent = err;
       haptic('medium');
       return;
     }
     $('#formError').textContent = '';
 
-    const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
+    // 1) то, что клиент ввёл сам (необязательно); 2) данные Telegram берём ВСЕГДА
+    const user = tgUser();
+    const typed = [];
+    if (d) typed.push(fmtPhone(d));
+    if (username && username.toLowerCase() !== String(user.username || '').toLowerCase()) typed.push('@' + username);
     const payload = {
-      name, contact, comment,
+      name, input_contact: typed.join(' / '), comment,
       city: $('#fCity').value,
-      services: cart.map((c) => ({ name: c.name, detail: detail(c), unit_price: c.price, unit: c.unit, line_total: lineSum(c), from: c.from })),
+      services: cart.map((c) => ({ name: c.name, city: c.city ? CITY_SHORT[c.city] : '', qty: c.qty, detail: qtyDetail(c), date: c.date || '', time: c.time || '', unit_price: c.price, unit: c.unit, line_total: lineSum(c), from: c.from })),
       total: totalSum(),
       total_from: hasFrom(),
+      init_data: (tg && tg.initData) || '',       // подпись Telegram — сервер проверяет, что заявка пришла из приложения
       tg_username: user.username || '',
       tg_id: user.id || '',
       tg_name: [user.first_name, user.last_name].filter(Boolean).join(' ')
@@ -410,20 +646,29 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
+      if (!res.ok) {
+        const e = new Error('HTTP ' + res.status);
+        e.status = res.status;
+        e.serverMessage = (await res.json().catch(() => ({}))).error;
+        throw e;
+      }
+      const data = await res.json().catch(() => ({}));
 
       try { tg && tg.HapticFeedback.notificationOccurred('success'); } catch (_) {}
-      const done = () => {
-        cart.forEach((c) => delete opts[c.id]);
-        store[city] = []; store.merch = [];
-        deriveCart();
-        $('#orderForm').reset();
-        renderHome(); updateCartBar(); show('home');
-      };
-      if (tg) tg.showAlert('Заявка отправлена! Мы скоро свяжемся с вами.', done);
-      else { alert('Заявка отправлена! Мы скоро свяжемся с вами.'); done(); }
+      // всё отправлено — очищаем корзину и показываем экран подтверждения
+      cart.forEach((c) => delete opts[c.id]);
+      store.msk = []; store.spb = []; store.merch = [];
+      deriveCart();
+      $('#orderForm').reset();
+      $('#fPhone').dataset.d = '';
+      delete $('#fName').dataset.touched; delete $('#fUser').dataset.touched;
+      prefillForm();
+      renderHome(); updateCartBar();
+      showDone(data.id);
     } catch (err) {
-      $('#formError').textContent = 'Не удалось отправить заявку. Проверьте соединение и попробуйте ещё раз.';
+      $('#formError').textContent = err.status === 429
+        ? (err.serverMessage || 'Слишком много запросов. Подождите минуту')
+        : 'Не удалось отправить заявку. Проверьте соединение и попробуйте ещё раз.';
       try { tg && tg.HapticFeedback.notificationOccurred('error'); } catch (_) {}
     } finally {
       sending = false; btn.disabled = false; btn.textContent = 'Отправить заявку';
@@ -469,6 +714,8 @@
     document.querySelectorAll('.carousel').forEach((car) => car.addEventListener('click', (e) => {
       const i = e.target.closest('[data-info]');
       if (i) return toggleInfo(i.closest('.card'));
+      const rb = e.target.closest('[data-rebook]');
+      if (rb) return openBooking(findService(rb.closest('.card').dataset.id));
       const st = e.target.closest('[data-step]');
       if (st) return changeQty(st.closest('.card').dataset.id, +st.dataset.step);
       const sz = e.target.closest('[data-size]');
@@ -480,6 +727,22 @@
     $('#sheetBackdrop').addEventListener('click', closeSheet);
     $('#sheetClose').addEventListener('click', closeSheet);
     $('#sheetCheckout').addEventListener('click', openForm);
+    $('#bookBackdrop').addEventListener('click', closeBooking);
+    $('#bookClose').addEventListener('click', closeBooking);
+    $('#bookConfirm').addEventListener('click', confirmBooking);
+    $('#dateStrip').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-day]'); if (!b || !booking) return;
+      selectKey(b.dataset.day); haptic('light');
+    });
+    $('#dateStrip').addEventListener('change', (e) => {                    // произвольная дата из системного календаря
+      if (e.target.id !== 'dateInput' || !booking) return;
+      if (validKey(e.target.value)) { selectKey(e.target.value); haptic('light'); }
+      else selectKey(booking.key);                                          // дата вне диапазона — возвращаем прежнюю
+    });
+    $('#timeGrid').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-time]'); if (!b || !booking || b.disabled) return;
+      booking.time = b.dataset.time; renderTimes(); haptic('light');
+    });
     $('#sheetList').addEventListener('click', (e) => {
       const b = e.target.closest('[data-remove]'); if (b) removeFromCart(b.dataset.remove);
     });
@@ -488,8 +751,11 @@
         if (u) { b.style.setProperty('--ic', `url("${u}")`); b.classList.add('has-ic'); }
       }));
     $('#backBtn').addEventListener('click', () => show('home'));
+    $('#doneBtn').addEventListener('click', () => show('home'));
     $('#orderForm').addEventListener('submit', submitOrder);
-    ['#fName', '#fContact'].forEach((s) =>
+    initFormFields();
+    prefillForm();
+    ['#fName', '#fUser', '#fPhone'].forEach((s) =>
       $(s).addEventListener('input', () => $(s).closest('.field').classList.remove('invalid')));
 
     if (tg) tg.BackButton.onClick(() => show('home'));

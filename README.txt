@@ -34,7 +34,7 @@
      msk-light.jpg   — Аренда LIGHT ROOM
      msk-pro.jpg   — Аренда PRO ROOM
      msk-rec.jpg   — Запись со звукорежиссером
-     spb-rent.jpg   — Аренда
+     spb-rent.jpg   — Аренда студии
      spb-rec.jpg   — Запись со звукорежиссером
 
 Список названий фото для любой карточки задаётся в app.js, в объекте SERVICES / MERCH (поле photos).
