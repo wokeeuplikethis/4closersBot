@@ -183,7 +183,7 @@
     if (s.soldOut) return '<button class="btn btn-ghost" disabled>Нет в наличии</button>';
     const item = itemFor(s);
     const blocked = !item && rentBlock(s);
-    if (blocked) return `<button class="btn btn-ghost btn-note" disabled>${blocked === 'solo' ? 'Выбрана аренда соло' : 'Выбрана запись со звукарем'}</button>`;
+    if (blocked) return `<button class="btn btn-ghost btn-note" disabled>${blocked === 'solo' ? 'Выбрана аренда  студии' : 'Выбрана запись со звукорежиссером'}</button>`;
     if (item && s.opt) {
       return `<div class="stepper-btn">` +
         `<button type="button" data-step="-1" aria-label="Меньше">−</button>` +
