@@ -23,10 +23,11 @@
         </div>
         <span class="logo">4CLOSERS</span>
       </div>
-      <div class="addr">
-        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
-        <span id="addrText"></span>
-      </div>
+      <button class="addr" id="addrBtn" type="button" aria-haspopup="dialog" aria-label="Адрес студии">
+        <svg class="pin" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+        <span class="addr-text" id="addrText"></span>
+        <svg class="chev" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
     </header>
 
     <main class="home scroll">
@@ -71,6 +72,21 @@
       <button class="btn btn-primary btn-large" id="sheetCheckout">Оформить заявку</button>
     </div>
 
+    <div class="sheet-backdrop" id="studioBackdrop"></div>
+    <div class="sheet" id="studioSheet" role="dialog" aria-label="Студия">
+      <div class="sheet-handle"></div>
+      <h3 class="studio-title" id="studioTitle"></h3>
+      <p class="studio-addr" id="studioAddr"></p>
+      <div class="studio-map">
+        <iframe id="studioMap" title="Студия на карте" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+      <div class="studio-actions">
+        <button class="btn btn-primary" id="studioRoute">Как пройти</button>
+      </div>
+      <p class="studio-hint" id="studioHint" hidden></p>
+      <button class="btn btn-ghost studio-close" id="studioClose">Закрыть</button>
+    </div>
+
     <div class="sheet-backdrop" id="bookBackdrop"></div>
     <div class="sheet" id="bookSheet" role="dialog" aria-label="Дата и время">
       <div class="sheet-handle"></div>
@@ -83,6 +99,14 @@
         <div class="date-strip" id="dateStrip"></div>
         <p class="book-label">Время</p>
         <div class="time-grid" id="timeGrid"></div>
+        <div class="book-hours">
+          <div class="book-hours-head">
+            <p class="book-label">Количество часов</p>
+            <span class="book-hours-val" id="hoursVal">1 ч</span>
+          </div>
+          <input type="range" id="hoursRange" min="1" max="12" step="1" value="1" aria-label="Количество часов">
+          <div class="range-scale"><span>1 ч</span><span>12 ч</span></div>
+        </div>
       </div>
       <button class="btn btn-primary btn-large" id="bookConfirm" disabled>Подтвердить</button>
     </div>
@@ -147,6 +171,28 @@
       <button class="btn btn-primary btn-large done-btn" id="doneBtn">Вернуться на главную</button>
     </main>
   </section>
+
+
+  <!-- Просмотр фото мерча (поверх экрана) -->
+  <div class="viewer" id="viewer" aria-hidden="true">
+    <div class="viewer-backdrop" id="viewerBackdrop"></div>
+    <article class="viewer-card" role="dialog" aria-label="Фото товара">
+      <div class="viewer-gallery">
+        <div class="viewer-track" id="viewerTrack"></div>
+        <button class="viewer-close" id="viewerClose" aria-label="Закрыть">✕</button>
+        <span class="viewer-count" id="viewerCount"></span>
+        <button class="viewer-nav prev" id="viewerPrev" aria-label="Предыдущее фото">‹</button>
+        <button class="viewer-nav next" id="viewerNext" aria-label="Следующее фото">›</button>
+        <div class="viewer-dots" id="viewerDots"></div>
+      </div>
+      <div class="viewer-info">
+        <h2 id="viewerName"></h2>
+        <div class="viewer-price" id="viewerPrice"></div>
+        <p class="viewer-desc" id="viewerDesc"></p>
+        <p class="viewer-sizes" id="viewerSizes"></p>
+      </div>
+    </article>
+  </div>
 
 </div>
 <script src="app.js"></script>

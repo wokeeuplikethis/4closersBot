@@ -37,6 +37,14 @@
 
   /* ---------- Данные ---------- */
   const ADDRESSES = { msk: 'ул. Правды 24с3', spb: 'ул. 7-ая Советская 22' };   // адрес студии в шапке
+  // Студии. video — ссылка на видео «Как пройти» (если пусто, кнопка откроет маршрут в 2GIS).
+  // Карта в окне — OpenStreetMap с маркером по lat/lon: двигается, масштабируется щипком и кнопками +/−.
+  const STUDIOS = {
+    msk: { video: '', gis: 'https://2gis.ru/moscow/geo/4504235282746787/37.583742,55.788028', lat: 55.788028, lon: 37.583742, hint: '' },
+    spb: { video: '', gis: 'https://2gis.ru/spb/geo/5348660212708019/30.373474,59.936065', lat: 59.936065, lon: 30.373474,
+           hint: 'Бизнес-центр. Арка слева от посольства Турции. Третий этаж, левая дверь' }
+  };
+  const GIS_SLUG = { msk: 'moscow', spb: 'spb' };
   const CITIES = { msk: 'Москве', spb: 'Санкт-Петербурге' };
   const CITY_SHORT = { msk: 'МСК', spb: 'СПБ' };
   const CITY_NAMES = { msk: 'Москва', spb: 'Санкт-Петербург' };
@@ -55,8 +63,8 @@
     spb: [
       { id: 'spb-rec',    group: 'service', emoji: '🎙️', name: 'Запись со звукорежиссером',  desc: 'Запись с работой звукорежиссёра', price: 2000, unit: '/ ч', opt: { type: 'hours', max: 12 }, rent: 'engineer', book: true },
       { id: 'spb-rent',   group: 'service', emoji: '🎛️', name: 'Аренда студии',                     desc: 'Почасовая аренда студии',        price: 1000, unit: '/ ч', opt: { type: 'hours', max: 12 }, rent: 'solo', book: true },
-      { id: 'spb-mix',    group: 'service', emoji: '🎚️', name: 'Сведение',                   desc: 'Сведение вашего трека',          price: 8000, from: true, opt: { type: 'tracks', max: 20 }, photos: ['mix'] },
-      { id: 'spb-beat',   group: 'service', emoji: '🎹', name: 'Бит на заказ',               desc: 'Бит под ваш проект',             price: 8000, from: true, opt: { type: 'tracks', max: 20 }, photos: ['beat'] },
+      { id: 'spb-mix',    group: 'service', emoji: '🎚️', name: 'Сведение',                   desc: 'Сведение вашего трека',          price: 6000, from: true, opt: { type: 'tracks', max: 20 }, photos: ['mix'] },
+      { id: 'spb-beat',   group: 'service', emoji: '🎹', name: 'Бит на заказ',               desc: 'Бит под ваш проект',             price: 6000, from: true, opt: { type: 'tracks', max: 20 }, photos: ['beat'] },
       { id: 'spb-master', group: 'service', emoji: '💿', name: 'Мастеринг',                  desc: 'Финальная обработка трека',      price: 2000, from: true, opt: { type: 'tracks', max: 20 }, photos: ['master'] },
       { id: 'spb-dist',   group: 'service', emoji: '🚀', name: 'Дистрибуция',                desc: 'Выпуск трека на площадки',       price: 2000, photos: ['dist'] },
     ]
@@ -183,7 +191,7 @@
     if (s.soldOut) return '<button class="btn btn-ghost" disabled>Нет в наличии</button>';
     const item = itemFor(s);
     const blocked = !item && rentBlock(s);
-    if (blocked) return `<button class="btn btn-ghost btn-note" disabled>${blocked === 'solo' ? 'Выбрана аренда  студии' : 'Выбрана запись со звукорежиссером'}</button>`;
+    if (blocked) return `<button class="btn btn-ghost btn-note" disabled>${blocked === 'solo' ? 'Выбрана аренда соло' : 'Выбрана запись со звукарем'}</button>`;
     if (item && s.opt) {
       return `<div class="stepper-btn">` +
         `<button type="button" data-step="-1" aria-label="Меньше">−</button>` +
@@ -217,7 +225,7 @@
     carousel.innerHTML = (group === 'merch' ? MERCH : SERVICES[city].filter((s) => s.group === group)).map((s) => {
       const on = cart.some((c) => c.id === s.id);
       return `
-        <article class="card ${on ? 'selected' : ''} ${s.soldOut ? 'soldout' : ''}" data-id="${s.id}">
+        <article class="card ${on ? 'selected' : ''} ${s.soldOut ? 'soldout' : ''} ${s.group === 'merch' ? 'merch' : ''}" data-id="${s.id}">
           <div class="card-inner">
             <div class="face front">
               <div class="photo-wrap"><div class="photo">${s.emoji}</div>${sizesHtml(s)}</div>
@@ -269,6 +277,38 @@
     });
   }
 
+  /* ---------- Просмотр фото мерча (модальное окно) ---------- */
+  async function openViewer(s) {
+    const urls = (await Promise.all((s.photos || [s.id]).map((b) => probe(IMG.card(b), EXT_PHOTO)))).filter(Boolean);
+    $('#viewerName').textContent = s.name;
+    $('#viewerPrice').innerHTML = priceHtml(s);
+    $('#viewerDesc').textContent = s.soldOut ? 'Нет в наличии' : s.desc;
+    $('#viewerSizes').textContent = s.opt && s.opt.sizes ? 'Размеры: ' + s.opt.sizes.join(', ') : '';
+    $('#viewerTrack').innerHTML = urls.length
+      ? urls.map((u) => `<div class="viewer-slide"><img src="${u}" alt="" draggable="false"></div>`).join('')
+      : `<div class="viewer-slide"><span class="viewer-emoji">${s.emoji}</span></div>`;
+    const n = urls.length;
+    $('#viewerDots').innerHTML = n > 1 ? urls.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('') : '';
+    $('#viewerCount').textContent = n > 1 ? '1 / ' + n : '';
+    $('#viewer').classList.toggle('single', n < 2);
+    $('#viewerTrack').scrollLeft = 0;
+    $('#viewer').classList.add('open');
+    $('#viewer').setAttribute('aria-hidden', 'false');
+    haptic('light');
+  }
+  function closeViewer() {
+    $('#viewer').classList.remove('open');
+    $('#viewer').setAttribute('aria-hidden', 'true');
+  }
+  function viewerIndex() {
+    const t = $('#viewerTrack');
+    return Math.round(t.scrollLeft / Math.max(1, t.clientWidth));
+  }
+  function viewerStep(d) {
+    const t = $('#viewerTrack');
+    t.scrollBy({ left: d * t.clientWidth, behavior: 'smooth' });
+  }
+
   function toggleInfo(card) {
     const open = !card.classList.contains('flipped');
     document.querySelectorAll('.card.flipped').forEach((c) => c.classList.remove('flipped'));
@@ -317,6 +357,43 @@
     haptic('light');
   }
 
+  /* ---------- Мини-шит «Адрес студии» ---------- */
+  function openExternal(url) {                              // штатное открытие ссылок в Telegram; вне Telegram — обычная вкладка
+    if (!url) return;
+    try { if (tg && tg.openLink) { tg.openLink(url); return; } } catch (_) {}
+    window.open(url, '_blank', 'noopener');
+  }
+  const gisLink = (c) => STUDIOS[c].gis || `https://2gis.ru/${GIS_SLUG[c]}/search/${encodeURIComponent(ADDRESSES[c])}`;
+  function mapSrc(c) {
+    const st = STUDIOS[c];
+    if (st.lat && st.lon) {
+      const d = 0.003;
+      return `https://www.openstreetmap.org/export/embed.html?bbox=${st.lon - d * 1.6}%2C${st.lat - d}%2C${st.lon + d * 1.6}%2C${st.lat + d}&layer=mapnik&marker=${st.lat}%2C${st.lon}`;
+    }
+    return `https://maps.google.com/maps?q=${encodeURIComponent(CITY_NAMES[c] + ', ' + ADDRESSES[c])}&z=16&hl=ru&output=embed`;
+  }
+  function renderStudio() {
+    const st = STUDIOS[city];
+    $('#studioTitle').textContent = 'БЛИЗКИЕ · ' + CITY_NAMES[city];
+    $('#studioAddr').textContent = ADDRESSES[city];
+    $('#studioHint').hidden = !st.hint;
+    $('#studioHint').textContent = st.hint || '';
+    const f = $('#studioMap'), src = mapSrc(city);                      // карта грузится только при открытии окна
+    if (f.getAttribute('src') !== src) f.setAttribute('src', src);
+  }
+  function openStudio() {
+    renderStudio();
+    $('#studioBackdrop').classList.add('open');
+    $('#studioSheet').classList.add('open');
+    document.body.classList.add('studio-open');             // корзина прячется, пока шит открыт
+    haptic('light');
+  }
+  function closeStudio() {
+    $('#studioBackdrop').classList.remove('open');
+    $('#studioSheet').classList.remove('open');
+    document.body.classList.remove('studio-open');          // корзина возвращается, если была видна
+  }
+
   /* ---------- Дата и время аренды (шторка) ---------- */
   const WD = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
   const MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
@@ -352,10 +429,20 @@
     return h * 60 + m <= n.h * 60 + n.min;
   };
 
+  function renderHours() {                                  // значение, заливка ползунка и время окончания
+    const r = $('#hoursRange'), hrs = booking ? booking.hours : 1;
+    r.value = hrs;
+    r.style.setProperty('--p', ((hrs - r.min) / (r.max - r.min) * 100) + '%');
+    let end = '';
+    if (booking && booking.time) end = ' · до ' + String((+booking.time.slice(0, 2) + hrs) % 24).padStart(2, '0') + ':' + booking.time.slice(3, 5);
+    $('#hoursVal').textContent = hrs + ' ч' + end;
+  }
+
   function renderTimes() {
     $('#timeGrid').innerHTML = RENT_SLOTS.map((t) =>
       `<button type="button" class="time-btn ${t === booking.time ? 'on' : ''}" data-time="${t}" ${slotPast(t, booking.key) ? 'disabled' : ''}>${t}</button>`).join('');
     $('#bookConfirm').disabled = !(booking.key && booking.time);
+    renderHours();
   }
   // подсветка выбранной даты: либо чип из ленты, либо «Другая дата» (показывает выбранный день)
   function selectKey(key) {
@@ -379,7 +466,8 @@
   function openBooking(s) {
     const days = bookingDays(), cur = itemFor(s);
     const key = cur && validKey(cur.dateKey) ? cur.dateKey : days[0].key;
-    booking = { id: s.id, key, time: cur && cur.time && !slotPast(cur.time, key) ? cur.time : '' };
+    booking = { id: s.id, key, time: cur && cur.time && !slotPast(cur.time, key) ? cur.time : '', hours: cur ? cur.qty : 1 };
+    $('#hoursRange').max = maxQty(s);
     $('#bookTitle').textContent = s.name;
     $('#dateStrip').innerHTML = days.map((d) =>
       `<button type="button" class="date-chip" data-day="${d.key}"><small>${d.wd}</small><b>${d.day}</b><small>${d.mon}</small></button>`).join('') +
@@ -398,16 +486,18 @@
   }
   function confirmBooking() {
     if (!booking || !booking.time || !validKey(booking.key)) return;
-    const s = findService(booking.id), day = dayInfo(booking.key);
+    const s = findService(booking.id), day = dayInfo(booking.key), hrs = booking.hours;
     if (!s || slotPast(booking.time, booking.key)) return renderTimes();
     const cur = itemFor(s);
-    if (cur) { cur.date = day.label; cur.dateKey = day.key; cur.time = booking.time; }   // правка даты/времени уже добавленной аренды
+    if (cur) { cur.date = day.label; cur.dateKey = day.key; cur.time = booking.time; cur.qty = hrs; }   // правка даты/времени уже добавленной аренды
     else {
       if (rentBlock(s)) return closeBooking();
       const item = makeItem(s);
       item.date = day.label; item.dateKey = day.key; item.time = booking.time;           // в cart попадают поля date и time
+      item.qty = hrs;                                                                    // и выбранное число часов
       bucketOf(s).push(item);
     }
+    optOf(s).qty = hrs;
     const id = s.id;
     closeBooking();
     syncCard(id);
@@ -489,6 +579,7 @@
     $('#citySwitch').dataset.active = city;
     document.querySelectorAll('.city-btn').forEach((b) => b.classList.toggle('active', b.dataset.city === city));
     deriveCart();                    // выбор запомнен: вернётесь в город — всё на месте
+    if ($('#studioSheet').classList.contains('open')) renderStudio();   // шит открыт — обновляем под новый город
     const car = $('#carouselServices');
     car.classList.remove('locked');
     renderCity();                    // меняются только услуги, адрес и герб; мерч остаётся как есть
@@ -712,6 +803,11 @@
       const b = e.target.closest('.city-btn'); if (b) setCity(b.dataset.city);
     });
     document.querySelectorAll('.carousel').forEach((car) => car.addEventListener('click', (e) => {
+      const ph = e.target.closest('.photo');                           // тап по фото мерча — большое окно с галереей
+      if (ph) {
+        const s = findService(ph.closest('.card').dataset.id);
+        if (s && s.group === 'merch') return openViewer(s);
+      }
       const i = e.target.closest('[data-info]');
       if (i) return toggleInfo(i.closest('.card'));
       const rb = e.target.closest('[data-rebook]');
@@ -727,9 +823,37 @@
     $('#sheetBackdrop').addEventListener('click', closeSheet);
     $('#sheetClose').addEventListener('click', closeSheet);
     $('#sheetCheckout').addEventListener('click', openForm);
+    $('#addrBtn').addEventListener('click', openStudio);
+    $('#studioBackdrop').addEventListener('click', closeStudio);
+    $('#studioClose').addEventListener('click', closeStudio);
+    $('#studioRoute').addEventListener('click', () => openExternal(STUDIOS[city].video || gisLink(city)));   // видео, а если его нет — маршрут в 2GIS
+    $('#viewerBackdrop').addEventListener('click', closeViewer);
+    $('#viewerClose').addEventListener('click', closeViewer);
+    $('#viewerPrev').addEventListener('click', () => viewerStep(-1));
+    $('#viewerNext').addEventListener('click', () => viewerStep(1));
+    let vRaf = 0;
+    $('#viewerTrack').addEventListener('scroll', () => {              // точки и счётчик следуют за прокруткой
+      cancelAnimationFrame(vRaf);
+      vRaf = requestAnimationFrame(() => {
+        const i = viewerIndex(), dots = $('#viewerDots').children;
+        for (let k = 0; k < dots.length; k++) dots[k].classList.toggle('on', k === i);
+        if (dots.length) $('#viewerCount').textContent = (i + 1) + ' / ' + dots.length;
+      });
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!$('#viewer').classList.contains('open')) return;
+      if (e.key === 'Escape') closeViewer();
+      else if (e.key === 'ArrowLeft') viewerStep(-1);
+      else if (e.key === 'ArrowRight') viewerStep(1);
+    });
     $('#bookBackdrop').addEventListener('click', closeBooking);
     $('#bookClose').addEventListener('click', closeBooking);
     $('#bookConfirm').addEventListener('click', confirmBooking);
+    $('#hoursRange').addEventListener('input', (e) => {                    // ползунок часов 1–12
+      if (!booking) return;
+      booking.hours = +e.target.value;
+      renderHours(); haptic('light');
+    });
     $('#dateStrip').addEventListener('click', (e) => {
       const b = e.target.closest('[data-day]'); if (!b || !booking) return;
       selectKey(b.dataset.day); haptic('light');
